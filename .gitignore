@@ -4,3 +4,6 @@ data.sqlite3
 *.db
 *.sqlite
 *.sqlite3
+.specify/*
+!.specify/memory/
+!.specify/memory/constitution.md

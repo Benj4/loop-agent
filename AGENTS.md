@@ -145,3 +145,8 @@ This file is always updated before any early exit, so it is guaranteed to reflec
 - **`opencode` not on PATH** → runner catches `ENOENT` and logs to `output.txt`; `agentError: true` is returned but the loop still saves `result.json` cleanly.
 - **Windows shell quoting** → always write prompts to a file and use `--file`; never embed multi-line strings as CLI arguments.
 - **Validation script path** → `validationScript` is run as a shell command from the run folder (`runs/{timestamp}/`), not the attempt dir. The validation scripts are copied into the run folder, so relative paths like `node scripts/validate.js` work as-is.
+
+<!-- SPECKIT START -->
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan
+<!-- SPECKIT END -->
