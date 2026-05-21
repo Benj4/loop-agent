@@ -50,6 +50,7 @@ async function main() {
     logProgress('Creating job directory...');
     jobDir = await storage.createJobDir();
     logProgress(`Job directory: ${jobDir}`);
+    await storage.copyRunArtifacts(config, jobDir);
     // Initialize per-run status file
     await storage.initRunStatus(jobDir, config);
     let passed = false, agentError = false;

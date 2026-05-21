@@ -106,10 +106,13 @@ Swap them into the project root as `agent.config.json` or copy fields as needed.
 
 ## Runs Output Structure
 
+Each run folder is **self-contained** — the root `agent.config.json` and `scripts/` are copied in so the run never depends on files at the project root:
 
 ```
 runs/
   2026-05-02_14-30-00/
+    agent.config.json   ← copy of the active config at run start
+    scripts/            ← copy of scripts/ so validation runs locally
     attempt-001/
       prompt.md         ← built by runner, passed to opencode via --file
       plan.md           ← written by the agent before doing any work
@@ -141,4 +144,4 @@ This file is always updated before any early exit, so it is guaranteed to reflec
 
 - **`opencode` not on PATH** → runner catches `ENOENT` and logs to `output.txt`; `agentError: true` is returned but the loop still saves `result.json` cleanly.
 - **Windows shell quoting** → always write prompts to a file and use `--file`; never embed multi-line strings as CLI arguments.
-- **Validation script path** → `validationScript` is run as a shell command from the project root, not the attempt dir. Use relative paths from the project root (e.g. `node scripts/validate.js`).
+- **Validation script path** → `validationScript` is run as a shell command from the run folder (`runs/{timestamp}/`), not the attempt dir. The validation scripts are copied into the run folder, so relative paths like `node scripts/validate.js` work as-is.

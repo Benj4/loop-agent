@@ -360,7 +360,6 @@ async function runAttempt(config, jobDir, attemptNumber, prevAttemptDir) {
 
   // 4. Validation loop: can run multiple times if exit code is 2 (continue)
   const vCmd = config.validationScript;
-  const projectRoot = process.cwd();
   let vStdout = '', vStderr = '', vExit = null;
   let passed = false;
   let continueAttempt = true;
@@ -389,7 +388,7 @@ async function runAttempt(config, jobDir, attemptNumber, prevAttemptDir) {
     vStderr = '';
     await new Promise((resolve) => {
       const proc = spawn(vCmd, {
-        cwd: projectRoot,
+        cwd: jobDir,
         shell: true,
         env: { ...process.env, LOOP_AGENT_JOB_DIR: jobDir, LOOP_AGENT_ATTEMPT_DIR: attemptDir },
       });

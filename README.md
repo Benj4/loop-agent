@@ -59,11 +59,13 @@ Example configs for different models/objectives are in [`examples/`](examples/).
 
 ## Output structure
 
-Every run produces a timestamped folder under `runs/`:
+Every run produces a timestamped folder under `runs/`. Each folder is self-contained with its own copy of the config and validation scripts:
 
 ```
 runs/
   2026-05-02_14-30-00/
+    agent.config.json   ← copy of the active config
+    scripts/            ← copy of validation scripts
     attempt-001/
       plan.md           ← written by the agent before doing any work
       output.txt        ← raw JSON-lines streamed from opencode
@@ -77,7 +79,7 @@ On failure, subsequent `attempt-002/`, `attempt-003/` … folders are created an
 
 ## Writing a validation script
 
-The script is run from the **project root** with two environment variables available:
+The script is run from the **run folder** (`runs/{timestamp}/`) with two environment variables available:
 
 | Variable | Value |
 |---|---|

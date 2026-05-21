@@ -110,6 +110,26 @@ async function appendAttemptStatus(jobDir, attemptEntry) {
   await fs.writeFile(statusPath, JSON.stringify(status, null, 2) + '\n', 'utf8');
 }
 
+async function copyRunArtifacts(config, jobDir) {
+  const root = process.cwd();
+  const vCmd = config.validationScript;
+  const tokens = vCmd ? vCmd.split(/\s+/) : [];
+  const scriptFile = tokens.find(t => /[/\\]/.test(t) || /\.(js|sh|py|rb|ts|mjs)$/i.test(t));
+  if (!scriptFile) {
+    throw new Error(`Could not locate a script file in validationScript "${vCmd}". Provide a file path (e.g. "node scripts/validate.js").`);
+  }
+  const srcPath = path.resolve(root, scriptFile);
+  try {
+    await fs.access(srcPath);
+  } catch {
+    throw new Error(`Validation script not found: ${srcPath}. Check that the file exists or fix the path in agent.config.json.`);
+  }
+  const destPath = path.resolve(jobDir, scriptFile);
+  await fs.mkdir(path.dirname(destPath), { recursive: true });
+  await fs.copyFile(srcPath, destPath);
+  await fs.copyFile(path.join(root, 'agent.config.json'), path.join(jobDir, 'agent.config.json'));
+}
+
 module.exports = {
   createJobDir,
   createAttemptDir,
@@ -118,4 +138,5 @@ module.exports = {
   readJsonFile,
   initRunStatus,
   appendAttemptStatus,
+  copyRunArtifacts,
 };
