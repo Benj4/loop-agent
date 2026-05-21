@@ -1,0 +1,7 @@
+{
+  "objective": "Create a folder and a file src/picktwo.js that exports a single function named `picktwo` like this 'module.exports = { picktwo };', which takes an array of numbers as its first parameter and a number as its second parameter. The function must select the best numbers and return them in an array whose length matches the second parameter.",
+  "validationScript": "node scripts/validate_random.js",
+  "maxRetries": 10,
+  "model": "github-copilot/gpt-4.1",
+  "skipPermissions": false
+}

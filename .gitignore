@@ -1,0 +1,6 @@
+node_modules/
+runs/
+data.sqlite3
+*.db
+*.sqlite
+*.sqlite3

@@ -1,0 +1,89 @@
+# loop-agent
+
+A zero-dependency Node.js orchestrator that drives [`opencode`](https://opencode.ai) in a retry loop. It runs an AI agent against an objective, validates the result with a script you provide, and retries with context from the previous failure until it passes or the attempt limit is reached.
+
+**Requirements:** Node.js 18+, `opencode` installed and on your `PATH`.
+
+---
+
+## Quick start
+
+```bash
+# 1. Clone and enter the repo
+git clone <repo-url>
+cd loop-agent
+
+# 2. Edit the config with your objective
+#    (agent.config.json is already pre-filled with a working example)
+
+# 3. Run
+node src/index.js
+```
+
+No `npm install` needed — only Node built-ins are used.
+
+---
+
+## agent.config.json
+
+Run `opencode models` to list available model identifiers. See [`examples/`](examples/) for ready-to-use configs with different models/variants.
+
+```json
+{
+  "objective": "Create src/picktwo.js that exports a `picktwo(arr, k)` function selecting the best k numbers from an array.",
+  "validationScript": "node scripts/validate_random.js",
+  "maxRetries": 10,
+  "model": "github-copilot/gpt-4.1",
+  "thinking": true,
+  "skipPermissions": false
+}
+```
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `objective` | string | yes | Plain-language task description passed to the agent |
+| `validationScript` | string | yes | Shell command to validate the result; exit 0 = pass, non-zero = fail |
+| `maxRetries` | integer | yes | Maximum number of attempts (must be ≥ 1) |
+| `model` | string | yes | Model identifier forwarded to `opencode --model` |
+| `variant` | string | no | Provider-specific reasoning variant forwarded to `opencode --variant` |
+| `thinking` | boolean | no | Show model thinking blocks by adding `--thinking` (default: `false`) |
+| `skipPermissions` | boolean | no | Pass `--dangerously-skip-permissions` to `opencode` (default: `false`) |
+
+---
+
+## Examples
+
+Example configs for different models/objectives are in [`examples/`](examples/). Example validation scripts are in [`scripts/`](scripts/). See [`scripts/validate-hello.sh`](scripts/validate-hello.sh) for a simple bash validator and [`scripts/validate_random.js`](scripts/validate_random.js) for a more advanced Node.js validator with exit code 2 (continue same attempt) support.
+
+---
+
+## Output structure
+
+Every run produces a timestamped folder under `runs/`:
+
+```
+runs/
+  2026-05-02_14-30-00/
+    attempt-001/
+      plan.md           ← written by the agent before doing any work
+      output.txt        ← raw JSON-lines streamed from opencode
+      validation.json   ← { passed, exitCode, stdout, stderr, timestamp }
+    result.json         ← { passed, attemptsUsed, totalAttempts, durationSeconds, ... }
+```
+
+On failure, subsequent `attempt-002/`, `attempt-003/` … folders are created and the agent receives the previous `plan.md` and `validation.json` as context.
+
+---
+
+## Writing a validation script
+
+The script is run from the **project root** with two environment variables available:
+
+| Variable | Value |
+|---|---|
+| `LOOP_AGENT_JOB_DIR` | absolute path to the current run folder |
+| `LOOP_AGENT_ATTEMPT_DIR` | absolute path to the current attempt folder |
+
+Exit 0 → pass. Any other exit code → fail. Stdout/stderr are captured into `validation.json`.
+
+See [`scripts/validate-hello.sh`](scripts/validate-hello.sh), [`scripts/validate.js`](scripts/validate.js), and [`scripts/validate_random.js`](scripts/validate_random.js) for ready-to-use examples.

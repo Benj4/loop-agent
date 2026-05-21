@@ -1,0 +1,11 @@
+{
+  "name": "loop-agent",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js orchestrator driving opencode in a retry loop",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.js"
+  }
+}
