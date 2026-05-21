@@ -149,4 +149,5 @@ This file is always updated before any early exit, so it is guaranteed to reflec
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
+at specs/001-agent-ui/plan.md
 <!-- SPECKIT END -->
