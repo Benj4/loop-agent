@@ -1,0 +1,108 @@
+body {
+  font-family: "Times New Roman", Times, serif;
+  background-color: #C0C0C0;
+  margin: 0;
+  padding: 10px;
+  color: #000000;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+td, th {
+  border: 1px solid #808080;
+  padding: 5px;
+  font-size: 14px;
+}
+
+th {
+  background-color: #C0C0C0;
+  font-weight: bold;
+  text-align: left;
+}
+
+input[type="text"],
+input[type="number"],
+textarea,
+select {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  border: 2px inset #C0C0C0;
+  background-color: #FFFFFF;
+  padding: 3px;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+  background-color: #FFFFCC;
+  outline: none;
+}
+
+button {
+  font-family: "Arial", Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+  background-color: #D4D0C8;
+  border: 2px outset #FFFFFF;
+  padding: 5px 15px;
+  cursor: pointer;
+  color: #000000;
+}
+
+button:hover {
+  background-color: #E0E0E0;
+}
+
+button:active {
+  border-style: inset;
+}
+
+button:disabled {
+  color: #808080;
+  cursor: not-allowed;
+}
+
+a {
+  color: #0000FF;
+  text-decoration: underline;
+}
+
+a:visited {
+  color: #800080;
+}
+
+a:hover {
+  color: #FF0000;
+}
+
+pre {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+hr {
+  border: none;
+  border-top: 2px solid #808080;
+  height: 2px;
+}
+
+blink {
+  animation: blinker 1s linear infinite;
+  color: #FF0000;
+  font-weight: bold;
+}
+
+@keyframes blinker {
+  50% { opacity: 0; }
+}
+
+marquee {
+  font-family: "Arial", Helvetica, sans-serif;
+  font-weight: bold;
+  color: #000080;
+}

@@ -89,3 +89,31 @@ The script is run from the **run folder** (`runs/{timestamp}/`) with two environ
 Exit 0 → pass. Any other exit code → fail. Stdout/stderr are captured into `validation.json`.
 
 See [`scripts/validate-hello.sh`](scripts/validate-hello.sh), [`scripts/validate.js`](scripts/validate.js), and [`scripts/validate_random.js`](scripts/validate_random.js) for ready-to-use examples.
+
+---
+
+## Web UI
+
+A web interface is available for configuring, running, and monitoring agent jobs from your browser.
+
+### Starting the server
+
+```bash
+# Default port (8080)
+npm run server
+
+# Custom port
+node src/server.js --port 3000
+
+```
+
+### Using the interface
+
+1. Open `http://localhost:8080` in your browser
+2. Fill in the job configuration form (objective, model, validation script, max retries)
+3. Click **Save Config** to persist to `agent.config.json`
+4. Click **Run Agent** to start execution
+5. Watch real-time progress with attempt summaries and validation results
+6. Browse run history to view past results, attempt details, and full output logs
+
+The CLI (`node src/index.js`) remains fully operational — the web UI is an optional addon that shares the same configuration and run data.

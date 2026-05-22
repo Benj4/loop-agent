@@ -6,6 +6,7 @@
   "type": "commonjs",
   "private": true,
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "server": "node src/server.js"
   }
 }

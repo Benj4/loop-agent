@@ -343,12 +343,16 @@ async function runAttempt(config, jobDir, attemptNumber, prevAttemptDir) {
   try {
     planContent = await runPlanningStep(config, attemptDir, prevAttemptDir, olderShortPlansSection);
     await fs.writeFile(planPath, planContent, 'utf8');
+    // Also write plan to output.txt so UI can show it live
+    await fs.writeFile(outputPath, `[planning] ${new Date().toISOString()}\n${planContent}\n`, 'utf8');
     console.log('[loop-agent] plan.md written.');
   } catch (err) {
     const msg = `[loop-agent] Planning step failed: ${err.message}\n`;
     process.stderr.write(msg);
     planContent = `# Plan\n\n[Planning step failed: ${err.message}]`;
     await fs.writeFile(planPath, planContent, 'utf8');
+    // Write error to output.txt so UI can show it
+    await fs.writeFile(outputPath, `[error] ${new Date().toISOString()}\n${msg}\n`, 'utf8');
     agentError = true;
   }
 
@@ -364,10 +368,11 @@ async function runAttempt(config, jobDir, attemptNumber, prevAttemptDir) {
   let passed = false;
   let continueAttempt = true;
   let executionCycle = 0;
+  const MAX_EXECUTION_CYCLES = 5; // cap retries within same attempt to prevent infinite loops
   // Track previous validation error output for use in next opencode cycle
   let prevValidationStdout = '', prevValidationStderr = '';
 
-  while (continueAttempt) {
+  while (continueAttempt && executionCycle < MAX_EXECUTION_CYCLES) {
     executionCycle++;
     continueAttempt = false; // assume we won't loop unless exit code is 2
 
@@ -432,6 +437,10 @@ async function runAttempt(config, jobDir, attemptNumber, prevAttemptDir) {
       continueAttempt = false;
       console.log(`[loop-agent] Validation failed (exit ${vExit}) — will move to new attempt.`);
     }
+  }
+
+  if (executionCycle >= MAX_EXECUTION_CYCLES && vExit !== 0) {
+    console.log(`[loop-agent] Max validation retries (${MAX_EXECUTION_CYCLES}) reached within attempt — moving to next attempt.`);
   }
 
   // 5. Save validation.json (with final validation result)

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loop Agent - Web UI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <table width="100%" border="1" cellpadding="5" cellspacing="0">
+    <tr bgcolor="#000080">
+      <td colspan="2">
+        <font color="#FFFFFF" size="5"><b>Loop Agent - Web UI</b></font>
+        <font color="#FFFF00" size="2"> &nbsp; | &nbsp; Retro Edition &copy; 2026</font>
+      </td>
+    </tr>
+  </table>
+
+  <br>
+
+  <table width="100%" border="1" cellpadding="5" cellspacing="0">
+    <tr bgcolor="#ADD8E6">
+      <td colspan="2"><b><font size="4">Job Configuration</font></b></td>
+    </tr>
+    <tr>
+      <td width="20%" bgcolor="#E0E0E0"><b>Objective:</b></td>
+      <td><textarea id="objective" rows="4" cols="80" placeholder="Enter the goal the agent should achieve..."></textarea></td>
+    </tr>
+    <tr>
+      <td bgcolor="#E0E0E0"><b>Model:</b></td>
+      <td>
+        <select id="model" style="width: 400px;" onchange="document.getElementById('modelCustom').value = this.value">
+          <option value="">-- Select or type a model --</option>
+        </select>
+        <input type="text" id="modelCustom" placeholder="Or type model ID manually..." style="width: 300px;">
+      </td>
+    </tr>
+    <tr>
+      <td bgcolor="#E0E0E0"><b>Validation Script:</b></td>
+      <td><input type="text" id="validationScript" size="80" placeholder="e.g., node scripts/validate.js"></td>
+    </tr>
+    <tr>
+      <td bgcolor="#E0E0E0"><b>Max Retries:</b></td>
+      <td><input type="number" id="maxRetries" value="10" min="1" size="5"></td>
+    </tr>
+    <tr>
+      <td bgcolor="#E0E0E0"><b>Thinking Mode:</b></td>
+      <td><input type="checkbox" id="thinking"> Enable thinking mode</td>
+    </tr>
+    <tr>
+      <td bgcolor="#E0E0E0"><b>Variant:</b></td>
+      <td><input type="text" id="variant" size="40" placeholder="Optional variant (e.g., v2)"></td>
+    </tr>
+    <tr>
+      <td bgcolor="#E0E0E0"><b>Skip Permissions:</b></td>
+      <td><input type="checkbox" id="skipPermissions"> Skip permission prompts</td>
+    </tr>
+    <tr bgcolor="#E0E0E0">
+      <td colspan="2" align="center">
+        <button onclick="loadConfig()"><b>Load Config</b></button>
+        &nbsp;&nbsp;
+        <button onclick="saveConfig()" id="saveBtn"><b>Save Config</b></button>
+        &nbsp;&nbsp;
+        <button onclick="runAgent()" id="runBtn"><b>Run Agent</b></button>
+      </td>
+    </tr>
+  </table>
+
+  <br>
+
+  <table width="100%" border="1" cellpadding="5" cellspacing="0">
+    <tr bgcolor="#FFD700">
+      <td><b><font size="4">Progress</font></b></td>
+      <td align="right">
+        <button onclick="pollProgress()"><b>Refresh</b></button>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" id="progressStatus">
+        <i>No job running. Configure and click "Run Agent" to start.</i>
+      </td>
+    </tr>
+    <tr id="attemptsHeader" style="display: none;" bgcolor="#E0E0E0">
+      <td colspan="2"><b>Completed Attempts:</b></td>
+    </tr>
+    <tr id="attemptsRow" style="display: none;">
+      <td colspan="2">
+        <table width="100%" border="1" cellpadding="3" cellspacing="0" id="attemptsTable">
+          <tr bgcolor="#C0C0C0">
+            <th>#</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>Plan Summary</th>
+            <th>Validation</th>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <br>
+
+  <table width="100%" border="1" cellpadding="5" cellspacing="0">
+    <tr bgcolor="#90EE90">
+      <td><b><font size="4">Run History</font></b></td>
+      <td align="right">
+        <button onclick="loadRuns()"><b>Refresh</b></button>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2">
+        <table width="100%" border="1" cellpadding="3" cellspacing="0" id="runsTable">
+          <tr bgcolor="#C0C0C0">
+            <th>Timestamp</th>
+            <th>Objective</th>
+            <th>Model</th>
+            <th>Status</th>
+            <th>Attempts</th>
+            <th>Duration</th>
+            <th>Details</th>
+          </tr>
+          <tr>
+            <td colspan="7" align="center"><i>No runs yet.</i></td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <br>
+
+  <table width="100%" border="1" cellpadding="5" cellspacing="0">
+    <tr bgcolor="#FFA07A">
+      <td><b><font size="4">Attempt Output Viewer</font></b></td>
+    </tr>
+    <tr>
+      <td>
+        <div id="outputViewer" style="display: none;">
+          <p><b>Viewing output for:</b> <span id="outputTitle"></span></p>
+          <button onclick="closeOutputViewer()">Close</button>
+          <pre id="outputContent" style="background: #000000; color: #00FF00; padding: 10px; max-height: 400px; overflow: auto; border: 1px solid #808080;"></pre>
+        </div>
+        <div id="validationViewer" style="display: none;">
+          <p><b>Validation result for:</b> <span id="validationTitle"></span></p>
+          <button onclick="closeValidationViewer()">Close</button>
+          <pre id="validationContent" style="background: #FFFFCC; padding: 10px; max-height: 300px; overflow: auto; border: 1px solid #808080;"></pre>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <br>
+  <table width="100%" border="0">
+    <tr>
+      <td align="center">
+        <font size="1" color="#808080">Loop Agent UI | Powered by Node.js | Zero Dependencies</font>
+      </td>
+    </tr>
+  </table>
+
+  <script>
+    let currentJobDir = null;
+
+    function getModelValue() {
+      const custom = document.getElementById('modelCustom').value.trim();
+      if (custom) return custom;
+      return document.getElementById('model').value;
+    }
+
+    function setModelValue(value) {
+      const select = document.getElementById('model');
+      const custom = document.getElementById('modelCustom');
+      const options = Array.from(select.options).map(o => o.value);
+      if (options.includes(value)) {
+        select.value = value;
+        custom.value = '';
+      } else {
+        select.value = '';
+        custom.value = value;
+      }
+    }
+
+    async function loadConfig() {
+      showToast('Loading config...');
+      try {
+        const res = await fetch('/api/config');
+        if (!res.ok) {
+          const err = await res.json();
+          showToast('Error: ' + err.error, true);
+          return;
+        }
+        const config = await res.json();
+        document.getElementById('objective').value = config.objective || '';
+        setModelValue(config.model || '');
+        document.getElementById('validationScript').value = config.validationScript || '';
+        document.getElementById('maxRetries').value = config.maxRetries || 10;
+        document.getElementById('thinking').checked = config.thinking || false;
+        document.getElementById('variant').value = config.variant || '';
+        document.getElementById('skipPermissions').checked = config.skipPermissions || false;
+        showToast('Config loaded successfully.');
+      } catch (err) {
+        showToast('Failed to load config: ' + err.message, true);
+      }
+    }
+
+    async function saveConfig() {
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.textContent = 'Saving...';
+      saveBtn.disabled = true;
+
+      const config = {
+        objective: document.getElementById('objective').value.trim(),
+        validationScript: document.getElementById('validationScript').value.trim(),
+        maxRetries: parseInt(document.getElementById('maxRetries').value, 10),
+        model: getModelValue(),
+        thinking: document.getElementById('thinking').checked,
+        variant: document.getElementById('variant').value.trim(),
+        skipPermissions: document.getElementById('skipPermissions').checked,
+      };
+
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(config),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast('Save failed: ' + (data.error || 'Unknown error'), true);
+        } else {
+          showToast('Config saved successfully.');
+        }
+      } catch (err) {
+        showToast('Failed to save config: ' + err.message, true);
+      } finally {
+        saveBtn.textContent = 'Save Config';
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function runAgent() {
+      const runBtn = document.getElementById('runBtn');
+      runBtn.textContent = 'Starting...';
+      runBtn.disabled = true;
+
+      try {
+        const config = {
+          objective: document.getElementById('objective').value.trim(),
+          validationScript: document.getElementById('validationScript').value.trim(),
+          maxRetries: parseInt(document.getElementById('maxRetries').value, 10),
+          model: getModelValue(),
+          thinking: document.getElementById('thinking').checked,
+          variant: document.getElementById('variant').value.trim(),
+          skipPermissions: document.getElementById('skipPermissions').checked,
+        };
+        const res = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ config }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast('Run failed: ' + (data.error || 'Unknown error'), true);
+        } else {
+          currentJobDir = data.jobDir;
+          if (data.jobDir) {
+            showToast('Agent started! PID: ' + data.pid);
+          } else {
+            showToast('Agent started (PID: ' + data.pid + '), waiting for run directory...');
+          }
+        }
+      } catch (err) {
+        showToast('Failed to start agent: ' + err.message, true);
+      } finally {
+        runBtn.textContent = 'Run Agent';
+        runBtn.disabled = false;
+      }
+    }
+
+    async function loadModels() {
+      try {
+        const res = await fetch('/api/models');
+        if (!res.ok) return;
+        const data = await res.json();
+        const select = document.getElementById('model');
+        select.innerHTML = '<option value="">-- Select a model --</option>';
+        if (data.models && data.models.length > 0) {
+          for (const model of data.models) {
+            const opt = document.createElement('option');
+            opt.value = model;
+            opt.textContent = model;
+            select.appendChild(opt);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load models:', err);
+      }
+    }
+
+    async function loadRuns() {
+      try {
+        const res = await fetch('/api/runs');
+        if (!res.ok) return;
+        const data = await res.json();
+        const table = document.getElementById('runsTable');
+        if (!data.runs || data.runs.length === 0) {
+          table.innerHTML = '<tr><td colspan="7" align="center"><i>No runs yet.</i></td></tr>';
+          return;
+        }
+        let html = '<tr bgcolor="#C0C0C0"><th>Timestamp</th><th>Objective</th><th>Model</th><th>Status</th><th>Attempts</th><th>Duration</th><th>Details</th></tr>';
+        for (const run of data.runs) {
+          const statusColor = run.passed ? '#90EE90' : '#FF6B6B';
+          const statusText = run.passed ? 'PASSED' : 'FAILED';
+          const duration = run.durationSeconds ? run.durationSeconds.toFixed(1) + 's' : 'N/A';
+          html += '<tr style="cursor: pointer;" onclick="toggleRunDetails(\'' + run.timestamp + '\')">';
+          html += '<td>' + run.timestamp + '</td>';
+          html += '<td>' + escapeHtml(run.objective.substring(0, 50)) + (run.objective.length > 50 ? '...' : '') + '</td>';
+          html += '<td>' + escapeHtml(run.model) + '</td>';
+          html += '<td bgcolor="' + statusColor + '"><b>' + statusText + '</b></td>';
+          html += '<td>' + run.attemptsUsed + '</td>';
+          html += '<td>' + duration + '</td>';
+          html += '<td><button onclick="event.stopPropagation(); showRunDetails(\'' + run.timestamp + '\')">View</button></td>';
+          html += '</tr>';
+          html += '<tr id="run-details-' + run.timestamp + '" style="display: none;"><td colspan="7" id="run-details-content-' + run.timestamp + '"></td></tr>';
+        }
+        table.innerHTML = html;
+      } catch (err) {
+        console.error('Failed to load runs:', err);
+      }
+    }
+
+    async function showRunDetails(timestamp) {
+      const detailsRow = document.getElementById('run-details-' + timestamp);
+      const contentCell = document.getElementById('run-details-content-' + timestamp);
+
+      if (detailsRow.style.display === 'table-row') {
+        detailsRow.style.display = 'none';
+        return;
+      }
+
+      detailsRow.style.display = 'table-row';
+      contentCell.innerHTML = '<i>Loading...</i>';
+
+      try {
+        const [resultRes, statusRes] = await Promise.all([
+          fetch('/api/runs/' + encodeURIComponent(timestamp) + '/result'),
+          fetch('/api/progress?jobDir=' + encodeURIComponent(window.location.origin.replace('http', '') + '/runs/' + timestamp)),
+        ]);
+
+        let attempts = [];
+        if (statusRes.ok) {
+          const statusData = await statusRes.json();
+          attempts = statusData.attempts || [];
+        }
+
+        if (attempts.length === 0) {
+          try {
+            const res = await fetch('/api/runs/' + encodeURIComponent(timestamp) + '/result');
+            if (res.ok) {
+              const result = await res.json();
+              contentCell.innerHTML = '<b>Result:</b> ' + (result.passed ? 'PASSED' : 'FAILED') + ' | Attempts: ' + result.attemptsUsed + ' | Duration: ' + (result.durationSeconds || 0).toFixed(1) + 's';
+            }
+          } catch (_) {
+            contentCell.innerHTML = '<i>No details available.</i>';
+          }
+          return;
+        }
+
+        let html = '<table width="100%" border="1" cellpadding="3" cellspacing="0">';
+        html += '<tr bgcolor="#C0C0C0"><th>#</th><th>Status</th><th>Duration</th><th>Plan</th><th>Validation</th><th>Output</th></tr>';
+        for (const attempt of attempts) {
+          const statusColor = attempt.status === 'passed' ? '#90EE90' : (attempt.status === 'failed' ? '#FF6B6B' : '#FFD700');
+          const valText = attempt.validation ? (attempt.validation.passed ? 'PASS' : 'FAIL (exit: ' + attempt.validation.exitCode + ')') : 'N/A';
+          html += '<tr>';
+          html += '<td>' + attempt.attemptNumber + '</td>';
+          html += '<td bgcolor="' + statusColor + '">' + attempt.status + '</td>';
+          html += '<td>' + (attempt.durationSeconds ? attempt.durationSeconds.toFixed(1) + 's' : 'N/A') + '</td>';
+          html += '<td>' + escapeHtml((attempt.shortPlan || '').substring(0, 80)) + '</td>';
+          html += '<td>' + valText + '</td>';
+          html += '<td><button onclick="showOutput(\'' + timestamp + '\', ' + attempt.attemptNumber + ')">View Output</button> ';
+          html += '<button onclick="showValidation(\'' + timestamp + '\', ' + attempt.attemptNumber + ')">View Validation</button></td>';
+          html += '</tr>';
+        }
+        html += '</table>';
+        contentCell.innerHTML = html;
+      } catch (err) {
+        contentCell.innerHTML = '<i>Error loading details: ' + escapeHtml(err.message) + '</i>';
+      }
+    }
+
+    function toggleRunDetails(timestamp) {
+      const detailsRow = document.getElementById('run-details-' + timestamp);
+      if (detailsRow) {
+        detailsRow.style.display = detailsRow.style.display === 'table-row' ? 'none' : 'table-row';
+      }
+    }
+
+    async function showOutput(timestamp, attemptNum) {
+      try {
+        const res = await fetch('/api/runs/' + encodeURIComponent(timestamp) + '/attempts/' + attemptNum + '/output');
+        if (!res.ok) {
+          showToast('Output not found', true);
+          return;
+        }
+        const text = await res.text();
+        document.getElementById('outputTitle').textContent = 'Run ' + timestamp + ', Attempt ' + attemptNum;
+        document.getElementById('outputContent').textContent = text;
+        document.getElementById('outputViewer').style.display = 'block';
+        document.getElementById('outputViewer').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        showToast('Failed to load output: ' + err.message, true);
+      }
+    }
+
+    function closeOutputViewer() {
+      document.getElementById('outputViewer').style.display = 'none';
+    }
+
+    async function showValidation(timestamp, attemptNum) {
+      try {
+        const res = await fetch('/api/runs/' + encodeURIComponent(timestamp) + '/attempts/' + attemptNum + '/validation');
+        if (!res.ok) {
+          showToast('Validation not found', true);
+          return;
+        }
+        const data = await res.json();
+        document.getElementById('validationTitle').textContent = 'Run ' + timestamp + ', Attempt ' + attemptNum;
+        document.getElementById('validationContent').textContent = JSON.stringify(data, null, 2);
+        document.getElementById('validationViewer').style.display = 'block';
+        document.getElementById('validationViewer').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        showToast('Failed to load validation: ' + err.message, true);
+      }
+    }
+
+    function closeValidationViewer() {
+      document.getElementById('validationViewer').style.display = 'none';
+    }
+
+    async function pollProgress() {
+      try {
+        let url;
+        if (currentJobDir) {
+          url = '/api/progress?jobDir=' + encodeURIComponent(currentJobDir);
+        } else {
+          url = '/api/progress';
+        }
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // If we didn't have a jobDir but the API returned one, capture it
+        if (!currentJobDir && data.run) {
+          currentJobDir = data.run.jobDir || null;
+        }
+
+        if (!data.run) {
+          document.getElementById('progressStatus').innerHTML = '<i>No job running. Configure and click "Run Agent" to start.</i>';
+          document.getElementById('attemptsHeader').style.display = 'none';
+          document.getElementById('attemptsRow').style.display = 'none';
+          return;
+        }
+
+        const statusColor = data.run.latestStatus === 'passed' ? '#90EE90' : '#FF6B6B';
+        let statusHtml = '<b>Status:</b> <span style="background: ' + statusColor + '; padding: 2px 8px;"><b>' + data.run.latestStatus.toUpperCase() + '</b></span>';
+        statusHtml += ' | <b>Attempts:</b> ' + data.run.attemptsUsed + ' / ' + (data.run.maxRetries || 10);
+        statusHtml += ' | <b>Model:</b> ' + escapeHtml(data.run.model);
+        if (data.running) {
+          statusHtml += ' | <b>Current Attempt:</b> ' + (data.attemptNumber || (data.run.attemptsUsed + 1));
+          statusHtml += ' &nbsp; <marquee scrollamount="3" style="width: 150px; display: inline-block; vertical-align: middle;"><b>RUNNING...</b></marquee>';
+        } else {
+          statusHtml += ' | <b>Finished</b>';
+        }
+        document.getElementById('progressStatus').innerHTML = statusHtml;
+
+        if (data.attempts && data.attempts.length > 0) {
+          document.getElementById('attemptsHeader').style.display = 'table-row';
+          document.getElementById('attemptsRow').style.display = 'table-row';
+          const table = document.getElementById('attemptsTable');
+          let html = '<tr bgcolor="#C0C0C0"><th>#</th><th>Status</th><th>Duration</th><th>Plan Summary</th><th>Validation</th></tr>';
+          for (const attempt of data.attempts) {
+            const statusColor = attempt.status === 'passed' ? '#90EE90' : (attempt.status === 'failed' ? '#FF6B6B' : '#FFD700');
+            const valText = attempt.validation ? (attempt.validation.passed ? 'PASS' : 'FAIL (exit: ' + attempt.validation.exitCode + ')') : 'N/A';
+            html += '<tr>';
+            html += '<td>' + attempt.attemptNumber + '</td>';
+            html += '<td bgcolor="' + statusColor + '">' + attempt.status + '</td>';
+            html += '<td>' + (attempt.durationSeconds ? attempt.durationSeconds.toFixed(1) + 's' : 'N/A') + '</td>';
+            html += '<td>' + escapeHtml((attempt.shortPlan || '').substring(0, 100)) + '</td>';
+            html += '<td>' + valText + '</td>';
+            html += '</tr>';
+          }
+          table.innerHTML = html;
+        }
+
+      } catch (err) {
+        console.error('Polling error:', err);
+      }
+    }
+
+    function showToast(message, isError) {
+      let toast = document.getElementById('toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast';
+        toast.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px 20px; background: #333; color: #fff; border: 2px solid #fff; z-index: 9999; font-family: Arial, sans-serif; font-size: 14px;';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = message;
+      toast.style.background = isError ? '#CC0000' : '#006600';
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadConfig();
+      loadModels();
+      loadRuns();
+      pollProgress();
+    });
+  </script>
+</body>
+</html>

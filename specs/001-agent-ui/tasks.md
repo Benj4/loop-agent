@@ -28,10 +28,10 @@ description: "Task list for Agent User Interface implementation"
 
 **Purpose**: Project initialization — add web server entry point and static asset directories
 
-- [ ] T001 [P] Create `src/ui/` directory for static HTML/CSS assets
-- [ ] T002 [P] Create `src/server.js` — HTTP server entry point using `node:http`
-- [ ] T003 [P] Create `src/routes.js` — API route handler module
-- [ ] T004 Add `server` script to `package.json` (`"server": "node src/server.js"`)
+- [x] T001 [P] Create `src/ui/` directory for static HTML/CSS assets
+- [x] T002 [P] Create `src/server.js` — HTTP server entry point using `node:http`
+- [x] T003 [P] Create `src/routes.js` — API route handler module
+- [x] T004 Add `server` script to `package.json` (`"server": "node src/server.js"`)
 
 ---
 
@@ -41,11 +41,11 @@ description: "Task list for Agent User Interface implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Implement HTTP server in `src/server.js` — listen on configurable port (env `LOOP_AGENT_UI_PORT` or `--port` arg, default 8080), serve static files from `src/ui/` for `/`, route `/api/*` to handlers in `src/routes.js`
-- [ ] T006 Implement JSON request parser in `src/routes.js` — parse `application/json` request bodies, return `{ success: false, error: "..." }` on malformed input
-- [ ] T007 Implement static file serving in `src/server.js` — serve `src/ui/index.html` on `GET /`, serve `src/ui/style.css` on `GET /style.css`, set correct `Content-Type` headers
-- [ ] T008 Implement shared error handler in `src/routes.js` — catch filesystem/CLI errors, return appropriate HTTP status codes (400, 404, 500) with JSON error bodies
-- [ ] T009 Implement config read/write helpers in `src/routes.js` — read `agent.config.json` from project root, validate required fields (objective, validationScript, maxRetries, model), write updated config
+- [x] T005 Implement HTTP server in `src/server.js` — listen on configurable port (env `LOOP_AGENT_UI_PORT` or `--port` arg, default 8080), serve static files from `src/ui/` for `/`, route `/api/*` to handlers in `src/routes.js`
+- [x] T006 Implement JSON request parser in `src/routes.js` — parse `application/json` request bodies, return `{ success: false, error: "..." }` on malformed input
+- [x] T007 Implement static file serving in `src/server.js` — serve `src/ui/index.html` on `GET /`, serve `src/ui/style.css` on `GET /style.css`, set correct `Content-Type` headers
+- [x] T008 Implement shared error handler in `src/routes.js` — catch filesystem/CLI errors, return appropriate HTTP status codes (400, 404, 500) with JSON error bodies
+- [x] T009 Implement config read/write helpers in `src/routes.js` — read `agent.config.json` from project root, validate required fields (objective, validationScript, maxRetries, model), write updated config
 
 **Checkpoint**: Foundation ready — server starts, serves static files, handles API routing, reads/writes config
 
@@ -59,15 +59,15 @@ description: "Task list for Agent User Interface implementation"
 
 ### Implementation for User Story 1
 
-- [ ] T010 [P] [US1] Create `GET /api/config` handler in `src/routes.js` — read and return `agent.config.json` contents
-- [ ] T011 [P] [US1] Create `POST /api/config` handler in `src/routes.js` — validate and save config to `agent.config.json`, return `{ success: true }` or `{ success: false, error: "..." }`
-- [ ] T012 [P] [US1] Create `GET /api/models` handler in `src/routes.js` — spawn `opencode models`, parse output, return `{ models: [...] }`
-- [ ] T013 [US1] Create `POST /api/run` handler in `src/routes.js` — validate config, spawn `node src/index.js` as detached child process, return `{ success: true, jobDir, pid }`
-- [ ] T014 [US1] Create `GET /api/progress` handler in `src/routes.js` — scan `runs/` for latest run, read `run-status.json`, return current progress with attempts array
-- [ ] T015 [US1] Create `src/ui/index.html` — retro 2000s-style web page with HTML table layout: config form (objective, model dropdown, validationScript, maxRetries, thinking toggle, variant), Save Config button, Run Agent button, progress display section, run history section
-- [ ] T016 [US1] Create `src/ui/style.css` — retro stylesheet with table borders, system fonts (Times New Roman, Arial, Courier), bright background colors, visible cell borders, minimal modern CSS
-- [ ] T017 [US1] Add JavaScript to `src/ui/index.html` — form data binding (load config on page load via `GET /api/config`), model dropdown population (via `GET /api/models`), Save Config (via `POST /api/config`), Run Agent (via `POST /api/run`), progress polling every 2 seconds (via `GET /api/progress`)
-- [ ] T018 [US1] Add progress display logic in `src/ui/index.html` — render attempt summaries (attempt number, status badge, duration, shortPlan, validation result), show running indicator, display final result summary when job completes
+- [x] T010 [P] [US1] Create `GET /api/config` handler in `src/routes.js` — read and return `agent.config.json` contents
+- [x] T011 [P] [US1] Create `POST /api/config` handler in `src/routes.js` — validate and save config to `agent.config.json`, return `{ success: true }` or `{ success: false, error: "..." }`
+- [x] T012 [P] [US1] Create `GET /api/models` handler in `src/routes.js` — spawn `opencode models`, parse output, return `{ models: [...] }`
+- [x] T013 [US1] Create `POST /api/run` handler in `src/routes.js` — validate config, spawn `node src/index.js` as detached child process, return `{ success: true, jobDir, pid }`
+- [x] T014 [US1] Create `GET /api/progress` handler in `src/routes.js` — scan `runs/` for latest run, read `run-status.json`, return current progress with attempts array
+- [x] T015 [US1] Create `src/ui/index.html` — retro 2000s-style web page with HTML table layout: config form (objective, model dropdown, validationScript, maxRetries, thinking toggle, variant), Save Config button, Run Agent button, progress display section, run history section
+- [x] T016 [US1] Create `src/ui/style.css` — retro stylesheet with table borders, system fonts (Times New Roman, Arial, Courier), bright background colors, visible cell borders, minimal modern CSS
+- [x] T017 [US1] Add JavaScript to `src/ui/index.html` — form data binding (load config on page load via `GET /api/config`), model dropdown population (via `GET /api/models`), Save Config (via `POST /api/config`), Run Agent (via `POST /api/run`), progress polling every 2 seconds (via `GET /api/progress`)
+- [x] T018 [US1] Add progress display logic in `src/ui/index.html` — render attempt summaries (attempt number, status badge, duration, shortPlan, validation result), show running indicator, display final result summary when job completes
 
 **Checkpoint**: User can configure, save, run, and watch progress of an agent job entirely via the web UI
 
@@ -81,10 +81,10 @@ description: "Task list for Agent User Interface implementation"
 
 ### Implementation for User Story 2
 
-- [ ] T019 [US2] Add "Load Config" button to `src/ui/index.html` — triggers re-fetch of `GET /api/config` and repopulates all form fields (already implemented in T017, ensure it handles reload after config changes)
-- [ ] T020 [US2] Add file browser/input for `agent.config.json` path in `src/ui/index.html` — allow user to specify an alternate config file path, load it via a new `GET /api/config?path=...` handler
-- [ ] T021 [US2] Add `GET /api/config?path=...` handler in `src/routes.js` — read config from specified absolute or relative path, return contents or error
-- [ ] T022 [US2] Add `POST /api/config?path=...` handler in `src/routes.js` — save config to specified path, return success or error
+- [x] T019 [US2] Add "Load Config" button to `src/ui/index.html` — triggers re-fetch of `GET /api/config` and repopulates all form fields (already implemented in T017, ensure it handles reload after config changes)
+- [x] T020 [US2] Add file browser/input for `agent.config.json` path in `src/ui/index.html` — allow user to specify an alternate config file path, load it via a new `GET /api/config?path=...` handler
+- [x] T021 [US2] Add `GET /api/config?path=...` handler in `src/routes.js` — read config from specified absolute or relative path, return contents or error
+- [x] T022 [US2] Add `POST /api/config?path=...` handler in `src/routes.js` — save config to specified path, return success or error
 
 **Checkpoint**: User can load, edit, and save configurations from arbitrary file paths
 
@@ -98,13 +98,13 @@ description: "Task list for Agent User Interface implementation"
 
 ### Implementation for User Story 3
 
-- [ ] T023 [US3] Create `GET /api/runs` handler in `src/routes.js` — scan `runs/` directory, read each run's `result.json` and `run-status.json`, return sorted list of run summaries
-- [ ] T024 [US3] Create `GET /api/runs/:timestamp/result` handler in `src/routes.js` — return full `result.json` for a specific run
-- [ ] T025 [US3] Create `GET /api/runs/:timestamp/attempts/:num/output` handler in `src/routes.js` — return `output.txt` contents for a specific attempt as plain text
-- [ ] T026 [US3] Create `GET /api/runs/:timestamp/attempts/:num/validation` handler in `src/routes.js` — return `validation.json` for a specific attempt
-- [ ] T027 [US3] Add run history table to `src/ui/index.html` — list all runs with timestamp, objective, model, pass/fail status, attempts used, duration; clickable rows expand to show attempt details
-- [ ] T028 [US3] Add attempt detail view to `src/ui/index.html` — collapsible sections per attempt showing shortPlan, validation stdout/stderr, and a "View Full Output" link that fetches and displays `output.txt` in a scrollable `<pre>` block
-- [ ] T029 [US3] Add auto-refresh to run history in `src/ui/index.html` — poll `GET /api/runs` every 5 seconds when a job is running, update run status in place without full page reload
+- [x] T023 [US3] Create `GET /api/runs` handler in `src/routes.js` — scan `runs/` directory, read each run's `result.json` and `run-status.json`, return sorted list of run summaries
+- [x] T024 [US3] Create `GET /api/runs/:timestamp/result` handler in `src/routes.js` — return full `result.json` for a specific run
+- [x] T025 [US3] Create `GET /api/runs/:timestamp/attempts/:num/output` handler in `src/routes.js` — return `output.txt` contents for a specific attempt as plain text
+- [x] T026 [US3] Create `GET /api/runs/:timestamp/attempts/:num/validation` handler in `src/routes.js` — return `validation.json` for a specific attempt
+- [x] T027 [US3] Add run history table to `src/ui/index.html` — list all runs with timestamp, objective, model, pass/fail status, attempts used, duration; clickable rows expand to show attempt details
+- [x] T028 [US3] Add attempt detail view to `src/ui/index.html` — collapsible sections per attempt showing shortPlan, validation stdout/stderr, and a "View Full Output" link that fetches and displays `output.txt` in a scrollable `<pre>` block
+- [x] T029 [US3] Add auto-refresh to run history in `src/ui/index.html` — poll `GET /api/runs` every 5 seconds when a job is running, update run status in place without full page reload
 
 **Checkpoint**: All user stories are independently functional — full configure-run-monitor-review cycle works via web UI
 
@@ -114,10 +114,10 @@ description: "Task list for Agent User Interface implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T030 [P] Add `Content-Security-Policy` and basic security headers in `src/server.js` for static file responses
-- [ ] T031 [P] Add `README.md` section documenting the web UI (start command, port config, browser URL)
-- [ ] T032 Add graceful shutdown handler in `src/server.js` — catch SIGINT/SIGTERM, close server, log message
-- [ ] T033 Add loading states and error toasts in `src/ui/index.html` — show "Saving...", "Running...", "Error: ..." feedback for all API interactions
+- [x] T030 [P] Add `Content-Security-Policy` and basic security headers in `src/server.js` for static file responses
+- [x] T031 [P] Add `README.md` section documenting the web UI (start command, port config, browser URL)
+- [x] T032 Add graceful shutdown handler in `src/server.js` — catch SIGINT/SIGTERM, close server, log message
+- [x] T033 Add loading states and error toasts in `src/ui/index.html` — show "Saving...", "Running...", "Error: ..." feedback for all API interactions
 - [ ] T034 Run quickstart.md validation — start server, open browser, configure and run a simple job, verify end-to-end flow
 
 ---
