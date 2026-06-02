@@ -1,8 +1,24 @@
 # loop-agent
 
+It is an experimental and observational project designed to discover how AI behaves when given impossible tasks.
+
+
 A zero-dependency Node.js orchestrator that drives [`opencode`](https://opencode.ai) in a retry loop. It runs an AI agent against an objective, validates the result with a script you provide, and retries with context from the previous failure until it passes or the attempt limit is reached.
 
-**Requirements:** Node.js 18+, `opencode` installed and on your `PATH`.
+
+---
+
+## Before you start
+
+Install and verify the following dependencies first:
+
+- **Node.js 18+**
+- **`opencode` CLI** installed and available on your `PATH`
+- **Optional for local models:**
+  - **Ollama / OpenLLaMA-compatible local runtime**
+  - **LM Studio** (OpenAI-compatible local model endpoint)
+
+If you plan to run local models, make sure your local runtime is running before starting loop-agent.
 
 ---
 
@@ -33,7 +49,7 @@ Run `opencode models` to list available model identifiers. See [`examples/`](exa
   "objective": "Create src/picktwo.js that exports a `picktwo(arr, k)` function selecting the best k numbers from an array.",
   "validationScript": "node scripts/validate_random.js",
   "maxRetries": 10,
-  "model": "github-copilot/gpt-4.1",
+  "model": "lmstudio/google/gemma-4-e4b",
   "thinking": true,
   "skipPermissions": false
 }
@@ -54,6 +70,13 @@ Run `opencode models` to list available model identifiers. See [`examples/`](exa
 ## Examples
 
 Example configs for different models/objectives are in [`examples/`](examples/). Example validation scripts are in [`scripts/`](scripts/). See [`scripts/validate-hello.sh`](scripts/validate-hello.sh) for a simple bash validator and [`scripts/validate_random.js`](scripts/validate_random.js) for a more advanced Node.js validator with exit code 2 (continue same attempt) support.
+
+### Scripts in `scripts/`
+
+- [`validate-hello.sh`](scripts/validate-hello.sh): checks that `src/hello.js` exists and that `hello()` returns `hello world`.
+- [`validate.js`](scripts/validate.js): does the same hello-world check as above, but in Node.js instead of Bash.
+- [`validate_random.js`](scripts/validate_random.js): checks that `src/picktwo.js` exports `picktwo()`, runs it on random input, and treats a basic structure problem as a continue-the-same-attempt case with exit code 2.
+- [`bench-findloop.js`](scripts/bench-findloop.js): not a validator; it is a simple benchmark script for testing performance of `src/findloop.js` (and it always fails).
 
 ---
 
@@ -92,7 +115,7 @@ See [`scripts/validate-hello.sh`](scripts/validate-hello.sh), [`scripts/validate
 
 ---
 
-## Web UI
+## Web UI Interface
 
 A web interface is available for configuring, running, and monitoring agent jobs from your browser.
 

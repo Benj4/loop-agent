@@ -269,34 +269,22 @@ async function handleRequest(req, res, url, rootDir, opts = {}) {
       const cliPath = path.join(rootDir, 'src', 'index.js');
       debugLog(`Spawning: node ${cliPath} (cwd=${rootDir})`);
       debugLog(`  model=${config.model}, maxRetries=${config.maxRetries}`);
-      debugLog(`  detached=true, stdio=['ignore','pipe','pipe']`);
-
-      let cliStdout = '';
-      let cliStderr = '';
-      let cliExited = false;
-      let cliExitCode = null;
+      debugLog(`  stdio=['ignore','pipe','pipe'], windowsHide=true`);
 
       const child = spawn('node', [cliPath], {
         cwd: rootDir,
-        detached: true,
         stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
         env: { ...process.env },
       });
 
       child.stdout.on('data', (data) => {
-        const s = data.toString();
-        cliStdout += s;
-        process.stdout.write(s);
+        process.stdout.write(data);
       });
-
       child.stderr.on('data', (data) => {
-        const s = data.toString();
-        cliStderr += s;
-        process.stderr.write(s);
+        process.stderr.write(data);
       });
-
       child.on('error', (err) => {
-        cliStderr += `[loop-agent-ui] CLI spawn error: ${err.message}\n`;
         console.error(`[loop-agent-ui] CLI spawn error: ${err.message}`);
       });
 
@@ -304,8 +292,6 @@ async function handleRequest(req, res, url, rootDir, opts = {}) {
       debugLog(`CLI started with PID ${child.pid} (tracked: ${childProcesses.length} processes)`);
 
       child.on('exit', (code) => {
-        cliExited = true;
-        cliExitCode = code;
         const idx = childProcesses.findIndex(c => c.pid === child.pid);
         if (idx !== -1) childProcesses.splice(idx, 1);
         debugLog(`CLI process ${child.pid} exited with code ${code}`);
@@ -326,19 +312,6 @@ async function handleRequest(req, res, url, rootDir, opts = {}) {
         if (newDir && (!oldDirs.length || path.basename(newDir) !== oldDirs[oldDirs.length - 1])) {
           jobDir = newDir;
           debugLog(`Run directory detected after ${(i + 1) * 250}ms: ${jobDir}`);
-          // Write captured CLI output to the run directory so the UI can read it
-          if (cliStdout || cliStderr) {
-            try {
-              const logLines = [];
-              if (cliExited) logLines.push(`[exit code: ${cliExitCode}]`);
-              if (cliStdout.trim()) logLines.push('', '--- STDOUT ---', cliStdout.trim());
-              if (cliStderr.trim()) logLines.push('', '--- STDERR ---', cliStderr.trim());
-              fs.writeFileSync(path.join(jobDir, 'cli-output.log'), logLines.join('\n'), 'utf8');
-              debugLog(`Wrote cli-output.log (${logLines.join('\n').length} chars)`);
-            } catch (e) {
-              debugLog(`Failed to write cli-output.log: ${e.message}`);
-            }
-          }
           break;
         }
       }

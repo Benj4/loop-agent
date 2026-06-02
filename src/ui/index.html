@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Loop Agent - Web UI</title>
+  <title>Loop Agent</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <table width="100%" border="1" cellpadding="5" cellspacing="0">
+
+  <table width="100%" border="0" cellpadding="6" cellspacing="0">
     <tr bgcolor="#000080">
-      <td colspan="2">
-        <font color="#FFFFFF" size="5"><b>Loop Agent - Web UI</b></font>
-        <font color="#FFFF00" size="2"> &nbsp; | &nbsp; Retro Edition &copy; 2026</font>
+      <td>
+        <font color="#FFFFFF" size="5"><b>Loop Agent</b></font>
+        <font color="#FFFF00" size="2"> &nbsp; v1.0</font>
       </td>
     </tr>
   </table>
@@ -19,15 +20,15 @@
   <br>
 
   <table width="100%" border="1" cellpadding="5" cellspacing="0">
-    <tr bgcolor="#ADD8E6">
+    <tr bgcolor="#EAEAEA">
       <td colspan="2"><b><font size="4">Job Configuration</font></b></td>
     </tr>
     <tr>
-      <td width="20%" bgcolor="#E0E0E0"><b>Objective:</b></td>
+      <td width="20%" bgcolor="#F5F5F5"><b>Objective:</b></td>
       <td><textarea id="objective" rows="4" cols="80" placeholder="Enter the goal the agent should achieve..."></textarea></td>
     </tr>
     <tr>
-      <td bgcolor="#E0E0E0"><b>Model:</b></td>
+      <td bgcolor="#F5F5F5"><b>Model:</b></td>
       <td>
         <select id="model" style="width: 400px;" onchange="document.getElementById('modelCustom').value = this.value">
           <option value="">-- Select or type a model --</option>
@@ -36,26 +37,26 @@
       </td>
     </tr>
     <tr>
-      <td bgcolor="#E0E0E0"><b>Validation Script:</b></td>
+      <td bgcolor="#F5F5F5"><b>Validation Script:</b></td>
       <td><input type="text" id="validationScript" size="80" placeholder="e.g., node scripts/validate.js"></td>
     </tr>
     <tr>
-      <td bgcolor="#E0E0E0"><b>Max Retries:</b></td>
+      <td bgcolor="#F5F5F5"><b>Max Retries:</b></td>
       <td><input type="number" id="maxRetries" value="10" min="1" size="5"></td>
     </tr>
     <tr>
-      <td bgcolor="#E0E0E0"><b>Thinking Mode:</b></td>
+      <td bgcolor="#F5F5F5"><b>Thinking Mode:</b></td>
       <td><input type="checkbox" id="thinking"> Enable thinking mode</td>
     </tr>
     <tr>
-      <td bgcolor="#E0E0E0"><b>Variant:</b></td>
+      <td bgcolor="#F5F5F5"><b>Variant:</b></td>
       <td><input type="text" id="variant" size="40" placeholder="Optional variant (e.g., v2)"></td>
     </tr>
     <tr>
-      <td bgcolor="#E0E0E0"><b>Skip Permissions:</b></td>
+      <td bgcolor="#F5F5F5"><b>Skip Permissions:</b></td>
       <td><input type="checkbox" id="skipPermissions"> Skip permission prompts</td>
     </tr>
-    <tr bgcolor="#E0E0E0">
+    <tr bgcolor="#EAEAEA">
       <td colspan="2" align="center">
         <button onclick="loadConfig()"><b>Load Config</b></button>
         &nbsp;&nbsp;
@@ -69,7 +70,7 @@
   <br>
 
   <table width="100%" border="1" cellpadding="5" cellspacing="0">
-    <tr bgcolor="#FFD700">
+    <tr bgcolor="#EAEAEA">
       <td><b><font size="4">Progress</font></b></td>
       <td align="right">
         <button onclick="pollProgress()"><b>Refresh</b></button>
@@ -80,13 +81,13 @@
         <i>No job running. Configure and click "Run Agent" to start.</i>
       </td>
     </tr>
-    <tr id="attemptsHeader" style="display: none;" bgcolor="#E0E0E0">
+    <tr id="attemptsHeader" style="display: none;" bgcolor="#F5F5F5">
       <td colspan="2"><b>Completed Attempts:</b></td>
     </tr>
     <tr id="attemptsRow" style="display: none;">
       <td colspan="2">
         <table width="100%" border="1" cellpadding="3" cellspacing="0" id="attemptsTable">
-          <tr bgcolor="#C0C0C0">
+          <tr bgcolor="#EAEAEA">
             <th>#</th>
             <th>Status</th>
             <th>Duration</th>
@@ -101,7 +102,7 @@
   <br>
 
   <table width="100%" border="1" cellpadding="5" cellspacing="0">
-    <tr bgcolor="#90EE90">
+    <tr bgcolor="#EAEAEA">
       <td><b><font size="4">Run History</font></b></td>
       <td align="right">
         <button onclick="loadRuns()"><b>Refresh</b></button>
@@ -110,7 +111,7 @@
     <tr>
       <td colspan="2">
         <table width="100%" border="1" cellpadding="3" cellspacing="0" id="runsTable">
-          <tr bgcolor="#C0C0C0">
+          <tr bgcolor="#EAEAEA">
             <th>Timestamp</th>
             <th>Objective</th>
             <th>Model</th>
@@ -130,7 +131,7 @@
   <br>
 
   <table width="100%" border="1" cellpadding="5" cellspacing="0">
-    <tr bgcolor="#FFA07A">
+    <tr bgcolor="#EAEAEA">
       <td><b><font size="4">Attempt Output Viewer</font></b></td>
     </tr>
     <tr>
@@ -153,7 +154,7 @@
   <table width="100%" border="0">
     <tr>
       <td align="center">
-        <font size="1" color="#808080">Loop Agent UI | Powered by Node.js | Zero Dependencies</font>
+        <font size="1" color="#808080">Loop Agent &copy; 2026</font>
       </td>
     </tr>
   </table>
@@ -307,7 +308,7 @@
           table.innerHTML = '<tr><td colspan="7" align="center"><i>No runs yet.</i></td></tr>';
           return;
         }
-        let html = '<tr bgcolor="#C0C0C0"><th>Timestamp</th><th>Objective</th><th>Model</th><th>Status</th><th>Attempts</th><th>Duration</th><th>Details</th></tr>';
+        let html = '<tr bgcolor="#EAEAEA"><th>Timestamp</th><th>Objective</th><th>Model</th><th>Status</th><th>Attempts</th><th>Duration</th><th>Details</th></tr>';
         for (const run of data.runs) {
           const statusColor = run.passed ? '#90EE90' : '#FF6B6B';
           const statusText = run.passed ? 'PASSED' : 'FAILED';
@@ -367,7 +368,7 @@
         }
 
         let html = '<table width="100%" border="1" cellpadding="3" cellspacing="0">';
-        html += '<tr bgcolor="#C0C0C0"><th>#</th><th>Status</th><th>Duration</th><th>Plan</th><th>Validation</th><th>Output</th></tr>';
+        html += '<tr bgcolor="#EAEAEA"><th>#</th><th>Status</th><th>Duration</th><th>Plan</th><th>Validation</th><th>Output</th></tr>';
         for (const attempt of attempts) {
           const statusColor = attempt.status === 'passed' ? '#90EE90' : (attempt.status === 'failed' ? '#FF6B6B' : '#FFD700');
           const valText = attempt.validation ? (attempt.validation.passed ? 'PASS' : 'FAIL (exit: ' + attempt.validation.exitCode + ')') : 'N/A';
@@ -449,7 +450,6 @@
         if (!res.ok) return;
         const data = await res.json();
 
-        // If we didn't have a jobDir but the API returned one, capture it
         if (!currentJobDir && data.run) {
           currentJobDir = data.run.jobDir || null;
         }
@@ -477,7 +477,7 @@
           document.getElementById('attemptsHeader').style.display = 'table-row';
           document.getElementById('attemptsRow').style.display = 'table-row';
           const table = document.getElementById('attemptsTable');
-          let html = '<tr bgcolor="#C0C0C0"><th>#</th><th>Status</th><th>Duration</th><th>Plan Summary</th><th>Validation</th></tr>';
+          let html = '<tr bgcolor="#EAEAEA"><th>#</th><th>Status</th><th>Duration</th><th>Plan Summary</th><th>Validation</th></tr>';
           for (const attempt of data.attempts) {
             const statusColor = attempt.status === 'passed' ? '#90EE90' : (attempt.status === 'failed' ? '#FF6B6B' : '#FFD700');
             const valText = attempt.validation ? (attempt.validation.passed ? 'PASS' : 'FAIL (exit: ' + attempt.validation.exitCode + ')') : 'N/A';
@@ -502,7 +502,7 @@
       if (!toast) {
         toast = document.createElement('div');
         toast.id = 'toast';
-        toast.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px 20px; background: #333; color: #fff; border: 2px solid #fff; z-index: 9999; font-family: Arial, sans-serif; font-size: 14px;';
+        toast.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px 20px; background: #333; color: #fff; border: 1px solid #808080; z-index: 9999; font-family: Arial, sans-serif; font-size: 13px;';
         document.body.appendChild(toast);
       }
       toast.textContent = message;

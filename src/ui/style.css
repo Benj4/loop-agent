@@ -1,8 +1,8 @@
 body {
-  font-family: "Times New Roman", Times, serif;
-  background-color: #C0C0C0;
-  margin: 0;
-  padding: 10px;
+  font-family: "Arial", "Helvetica", sans-serif;
+  background-color: #FFFFFF;
+  margin: 10px;
+  padding: 0;
   color: #000000;
 }
 
@@ -12,12 +12,12 @@ table {
 
 td, th {
   border: 1px solid #808080;
-  padding: 5px;
-  font-size: 14px;
+  padding: 4px;
+  font-size: 13px;
 }
 
 th {
-  background-color: #C0C0C0;
+  background-color: #EAEAEA;
   font-weight: bold;
   text-align: left;
 }
@@ -27,8 +27,8 @@ input[type="number"],
 textarea,
 select {
   font-family: "Courier New", Courier, monospace;
-  font-size: 14px;
-  border: 2px inset #C0C0C0;
+  font-size: 13px;
+  border: 1px solid #808080;
   background-color: #FFFFFF;
   padding: 3px;
 }
@@ -42,22 +42,21 @@ select:focus {
 }
 
 button {
-  font-family: "Arial", Helvetica, sans-serif;
-  font-size: 14px;
-  font-weight: bold;
-  background-color: #D4D0C8;
-  border: 2px outset #FFFFFF;
-  padding: 5px 15px;
+  font-family: "Arial", "Helvetica", sans-serif;
+  font-size: 13px;
+  background-color: #EAEAEA;
+  border: 1px solid #808080;
+  padding: 4px 12px;
   cursor: pointer;
   color: #000000;
 }
 
 button:hover {
-  background-color: #E0E0E0;
+  background-color: #D0D0D0;
 }
 
 button:active {
-  border-style: inset;
+  background-color: #B0B0B0;
 }
 
 button:disabled {
@@ -87,8 +86,8 @@ pre {
 
 hr {
   border: none;
-  border-top: 2px solid #808080;
-  height: 2px;
+  border-top: 1px solid #808080;
+  height: 1px;
 }
 
 blink {
@@ -102,7 +101,7 @@ blink {
 }
 
 marquee {
-  font-family: "Arial", Helvetica, sans-serif;
+  font-family: "Arial", "Helvetica", sans-serif;
   font-weight: bold;
-  color: #000080;
+  color: #000000;
 }
